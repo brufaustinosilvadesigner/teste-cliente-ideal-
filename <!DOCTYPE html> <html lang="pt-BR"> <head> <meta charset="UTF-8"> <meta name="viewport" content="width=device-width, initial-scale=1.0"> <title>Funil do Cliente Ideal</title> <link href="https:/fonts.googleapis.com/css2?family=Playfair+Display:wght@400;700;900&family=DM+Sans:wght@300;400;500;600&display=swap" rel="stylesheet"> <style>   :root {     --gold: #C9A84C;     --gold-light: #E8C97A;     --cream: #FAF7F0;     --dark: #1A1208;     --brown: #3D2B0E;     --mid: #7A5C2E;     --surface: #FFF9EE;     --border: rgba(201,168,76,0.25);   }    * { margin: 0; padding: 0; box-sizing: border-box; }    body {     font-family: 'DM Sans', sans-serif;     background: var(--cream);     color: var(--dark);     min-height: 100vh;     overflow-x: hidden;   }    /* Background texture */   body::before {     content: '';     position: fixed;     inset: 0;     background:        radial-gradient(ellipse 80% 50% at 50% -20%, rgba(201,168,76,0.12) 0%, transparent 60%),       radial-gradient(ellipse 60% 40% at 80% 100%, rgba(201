@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funil do Cliente Ideal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --cream: #FAF7F0;
+    --dark: #1A1208;
+    --brown: #3D2B0E;
+    --mid: #7A5C2E;
+    --surface: #FFF9EE;
+    --border: rgba(201,168,76,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201,168,76,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(201,168,76,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--dark);
+    margin-bottom: 16px;
+  }
+
+  .header h1 span {
+    color: var(--gold);
+  }
+
+  .header p {
+    font-size: 16px;
+    color: var(--mid);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Funnel visual */
+  .funnel-visual {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+
+  .funnel-svg {
+    width: 100%;
+    max-width: 480px;
+    height: 64px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 36px;
+    animation: fadeDown 0.8s 0.15s ease both;
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .progress-labels span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mid);
+  }
+
+  .progress-labels .current-label {
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(201,168,76,0.18);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* Step dots */
+  .step-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.2);
+    transition: all 0.4s ease;
+  }
+
+  .step-dot.active {
+    background: var(--gold);
+    transform: scale(1.3);
+  }
+
+  .step-dot.done {
+    background: var(--gold-light);
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 8px 48px rgba(61,43,14,0.08), 0 2px 12px rgba(61,43,14,0.04);
+    animation: slideUp 0.5s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .question-hint {
+    font-size: 14px;
+    color: var(--mid);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Options grid */
+  .options {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .options.cols-2 { grid-template-columns: 1fr 1fr; }
+  .options.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .options.cols-1 { grid-template-columns: 1fr; }
+
+  .option {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--brown);
+    user-select: none;
+  }
+
+  .option:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.06);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(201,168,76,0.15);
+  }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.10);
+    color: var(--dark);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+  }
+
+  .option.selected .opt-icon { transform: scale(1.1); }
+
+  .opt-icon {
+< truncated lines 262-921 >
+      ageMin = parseInt(rMin.value);
+      ageMax = parseInt(rMax.value);
+      document.getElementById('minVal').textContent = ageMin + ' anos';
+      document.getElementById('maxVal').textContent = ageMax + ' anos';
+      const pctMin = ((ageMin - 15) / 65) * 100;
+      const pctMax = ((ageMax - 15) / 65) * 100;
+      rMin.style.setProperty('--pct', pctMin + '%');
+      rMax.style.setProperty('--pct', pctMax + '%');
+      answers[step.id] = `${ageMin}–${ageMax} anos`;
+    }
+    rMin.addEventListener('input', updateRange);
+    rMax.addEventListener('input', updateRange);
+    updateRange();
+  }
+}
+
+function selectOption(el, stepId) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[stepId] = el.dataset.val;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function toggleChip(el, stepId, max) {
+  const arr = answers[stepId] || [];
+  const val = el.dataset.val;
+  if (arr.includes(val)) {
+    answers[stepId] = arr.filter(v => v !== val);
+    el.classList.remove('selected');
+  } else {
+    if (arr.length >= max) return;
+    answers[stepId] = [...arr, val];
+    el.classList.add('selected');
+  }
+  document.getElementById('nextBtn').disabled = !canProceed(STEPS[current]);
+}
+
+function goNext() {
+  const step = STEPS[current];
+  if (step.type === 'text') {
+    const inp = document.getElementById('mainInput');
+    if (inp) answers[step.id] = inp.value.trim();
+  }
+  current++;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  if (current > 0) { current--; renderStep(); }
+}
+
+function getEmoji(genero) {
+  if (!genero) return '✨';
+  const g = Array.isArray(genero) ? genero[0] : genero;
+  if (g === 'Feminino') return '👩';
+  if (g === 'Masculino') return '👨';
+  return '🌟';
+}
+
+function getPersonaName(answers) {
+  const prof = answers['Profissão do cliente'] || '';
+  const renda = answers['Renda mensal'] || '';
+  const genero = answers['Gênero'] || [];
+  const g = Array.isArray(genero) ? genero[0] : genero;
+  
+  if (g === 'Feminino') {
+    if (prof.includes('Executivo') || renda.includes('10.000')) return 'Marina';
+    if (prof.includes('Estudante')) return 'Júlia';
+    if (prof.includes('lar')) return 'Carla';
+    return 'Ana';
+  }
+  if (g === 'Masculino') {
+    if (prof.includes('Executivo') || renda.includes('10.000')) return 'Ricardo';
+    return 'Pedro';
+  }
+  return 'Alex';
+}
+
+function generateInsights(answers) {
+  const dor = answers['Principal dor'] || '';
+  const canal = answers['Canal de descoberta'] || [];
+  const decisao = answers['Fator de decisão'] || [];
+  const renda = answers['Renda mensal'] || '';
+  const estilo = answers['Estilo de vida'] || [];
+
+  const insights = [];
+
+  // Canal
+  const canais = Array.isArray(canal) ? canal : [canal];
+  if (canais.includes('Instagram') || canais.includes('TikTok')) {
+    insights.push({
+      icon: '📱',
+      text: `Seu cliente está no <strong>Instagram e/ou TikTok</strong> — invista em conteúdo visual de qualidade e mostre resultados reais do seu trabalho.`
+    });
+  } else if (canais.includes('Indicação de amigos')) {
+    insights.push({
+      icon: '🤝',
+      text: `O <strong>boca a boca</strong> é o principal canal — crie um programa de indicações e peça avaliações de clientes satisfeitas.`
+    });
+  } else if (canais.length > 0) {
+    insights.push({
+      icon: '🎯',
+      text: `Foque sua presença em <strong>${canais.slice(0,2).join(' e ')}</strong> para alcançar quem já está procurando por você.`
+    });
+  }
+
+  // Dor
+  if (dor.includes('tempo')) {
+    insights.push({ icon: '⚡', text: `Seu cliente tem <strong>pouco tempo</strong> — destaque agilidade, agendamento fácil e atendimento sem enrolação.` });
+  } else if (dor.includes('valorizada')) {
+    insights.push({ icon: '💫', text: `Seu cliente quer se <strong>sentir especial</strong> — trabalhe experiência premium, capricho nos detalhes e comunicação personalizada.` });
+  } else if (dor.includes('resultado')) {
+    insights.push({ icon: '📸', text: `Frustração com resultados passados: mostre seu <strong>portfólio e depoimentos</strong> de clientes. Prova social é tudo.` });
+  } else if (dor.includes('exclusivo')) {
+    insights.push({ icon: '🏆', text: `Seu cliente quer algo <strong>exclusivo</strong> — posicione seus serviços como únicos e limitados. Escassez vende.` });
+  }
+
+  // Decisão
+  const decs = Array.isArray(decisao) ? decisao : [decisao];
+  if (decs.includes('Preço acessível')) {
+    insights.push({ icon: '💡', text: `Preço importa para esse perfil — considere <strong>pacotes e combos</strong> que transmitam mais valor pelo investimento.` });
+  } else if (decs.includes('Portfólio / fotos do trabalho')) {
+    insights.push({ icon: '🖼️', text: `Seu cliente decide pelo que <strong>vê</strong> — tire fotos profissionais de todos os seus trabalhos antes/depois.` });
+  } else if (decs.includes('Atendimento e simpatia')) {
+    insights.push({ icon: '💬', text: `O <strong>relacionamento</strong> é decisivo — responda rápido, seja acolhedora e crie conexão genuína com cada cliente.` });
+  }
+
+  // Renda alta
+  if (renda.includes('10.000') || renda.includes('5.000')) {
+    insights.push({ icon: '✨', text: `Com renda acima de R$5k, esse cliente <strong>não prioriza preço baixo</strong> — mostre qualidade, exclusividade e experiência.` });
+  }
+
+  return insights.slice(0, 4);
+}
+
+function renderResult() {
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('stepDots').style.display = 'none';
+  document.getElementById('funnelLayers').style.display = 'none';
+
+  const name = getPersonaName(answers);
+  const emoji = getEmoji(answers['Gênero']);
+  const insights = generateInsights(answers);
+
+  const prof = answers['Profissão do profissional'] || 'Profissional';
+  const genero = Array.isArray(answers['Gênero']) ? answers['Gênero'].join(', ') : (answers['Gênero'] || '—');
+  const idade = answers['Faixa etária'] || `${ageMin}–${ageMax} anos`;
+  const profCliente = answers['Profissão do cliente'] || '—';
+  const renda = answers['Renda mensal'] || '—';
+  const dor = answers['Principal dor'] || '—';
+  const estilos = Array.isArray(answers['Estilo de vida']) ? answers['Estilo de vida'] : [];
+  const canais = Array.isArray(answers['Canal de descoberta']) ? answers['Canal de descoberta'] : [];
+  const decisoes = Array.isArray(answers['Fator de decisão']) ? answers['Fator de decisão'] : [];
+
+  const card = document.getElementById('mainCard');
+  card.innerHTML = `
+  <div class="result-wrap">
+    <div class="result-header">
+      <div class="result-badge">✦ Análise concluída</div>
+      <div class="result-title">Seu Cliente Ideal</div>
+      <div class="result-subtitle">Perfil criado para profissionais de <strong>${prof}</strong></div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-top">
+        <div class="persona-avatar">${emoji}</div>
+        <div>
+          <div class="persona-name">${name}</div>
+          <div class="persona-tagline">${profCliente} · ${idade} · ${genero}</div>
+        </div>
+      </div>
+      <div class="persona-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="info-key">Faixa etária</div><div class="info-val">${idade}</div></div>
+          <div class="info-item"><div class="info-key">Gênero</div><div class="info-val">${genero}</div></div>
+          <div class="info-item"><div class="info-key">Profissão</div><div class="info-val">${profCliente}</div></div>
+          <div class="info-item"><div class="info-key">Renda mensal</div><div class="info-val">${renda}</div></div>
+          <div class="info-item" style="grid-column:1/-1"><div class="info-key">Principal dor</div><div class="info-val">${dor}</div></div>
+        </div>
+
+        ${estilos.length > 0 ? `
+        <div class="section-label">Estilo de vida</div>
+        <div class="tag-row">${estilos.map(e => `<span class="tag">${e}</span>`).join('')}</div>` : ''}
+
+        ${canais.length > 0 ? `
+        <div class="section-label">Onde encontrá-la</div>
+        <div class="tag-row">${canais.map(c => `<span class="tag">${c}</span>`).join('')}</div>` : ''}
+
+        ${decisoes.length > 0 ? `
+        <div class="section-label">O que a convence</div>
+        <div class="tag-row">${decisoes.map(d => `<span class="tag">${d}</span>`).join('')}</div>` : ''}
+      </div>
+    </div>
+
+    <div class="insights">
+      <h3>🎯 Como atrair esse cliente</h3>
+      ${insights.map(i => `
+        <div class="insight-item">
+          <span class="insight-icon">${i.icon}</span>
+          <span class="insight-text">${i.text}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="copyResult()">📋 Copiar perfil</button>
+      <button class="btn btn-secondary" onclick="restart()">🔄 Começar de novo</button>
+    </div>
+  </div>`;
+}
+
+function copyResult() {
+  const prof = answers['Profissão do profissional'] || 'Profissional';
+  const genero = Array.isArray(answers['Gênero']) ? answers['Gênero'].join(', ') : (answers['Gênero'] || '—');
+  const idade = answers['Faixa etária'] || `${ageMin}–${ageMax} anos`;
+  const profCliente = answers['Profissão do cliente'] || '—';
+  const renda = answers['Renda mensal'] || '—';
+  const dor = answers['Principal dor'] || '—';
+  const estilos = (answers['Estilo de vida'] || []).join(', ');
+  const canais = (answers['Canal de descoberta'] || []).join(', ');
+  const decisoes = (answers['Fator de decisão'] || []).join(', ');
+  const name = getPersonaName(answers);
+
+  const text = `✨ MEU CLIENTE IDEAL — ${prof.toUpperCase()}
+
+👤 Persona: ${name}
+📅 Faixa etária: ${idade}
+🏳️ Gênero: ${genero}
+💼 Profissão: ${profCliente}
+💰 Renda: ${renda}
+😟 Principal dor: ${dor}
+🌟 Estilo de vida: ${estilos}
+📱 Onde está: ${canais}
+✅ O que convence: ${decisoes}
+
+Criado com o Funil do Cliente Ideal`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.result-actions .btn-primary');
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar perfil', 2000);
+  });
+}
+
+function restart() {
+  current = 0;
+  answers = {};
+  ageMin = 25; ageMax = 45;
+  document.getElementById('progressWrap').style.display = '';
+  document.getElementById('stepDots').style.display = '';
+  document.getElementById('funnelLayers').style.display = '';
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderStep();
+</script>
+</body>
+</html>
